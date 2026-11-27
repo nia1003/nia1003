@@ -341,7 +341,9 @@ def hero():
     x, y, w, h = C; ink = I["ink"][0]
     parts.append(tile(u + "C", x, y, w, h, "ink"))
     parts.append(small(x + w / 2, y + 46, "METHOD", 10, opacity=1, ls=1.2, fill=ink))
-    parts.append(label(u, x + w / 2, y + h / 2 + 12, "Evaluation", 20, fill=ink))
+    parts.append(label(u, x + w / 2, y + h / 2 - 2, "Optimization", 19, fill=ink))
+    for i, t in enumerate(["MILP · RL routing", "Mixture of experts", "Evaluation"]):
+        parts.append(small(x + w / 2, y + h / 2 + 26 + i * 18, t, 12, opacity=1, fill=ink))
 
     x, y, w, h = D
     ink = I["petal"][0]

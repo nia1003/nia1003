@@ -1,4 +1,4 @@
-<p align="center"><img src="./.github/assets/hero.svg" width="840" alt="Liang-Chieh (Nia) Lee: speech LLMs, evaluation, reliable AI, deepfake detection" /></p>
+<p align="center"><img src="./.github/assets/hero.svg" width="840" alt="Liang-Chieh (Nia) Lee: speech LLMs, optimization, reliable AI, deepfake detection" /></p>
 
 <p align="center">
 <a href="https://github.com/nia1003/speech-answer-revision"><img src="./.github/assets/card-speech.svg" width="412" alt="speech-answer-revision" /></a>
