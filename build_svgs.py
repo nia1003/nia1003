@@ -355,16 +355,22 @@ def hero():
 
 
 # ---------- project cards ----------
-def card(uid, pal, kicker, title, desc, stack, motif_fn, art=None, ink_override=None, W=412, H=300):
+CJK = "'Syne', 'PingFang TC', 'Noto Sans TC', 'Microsoft JhengHei', sans-serif"
+
+
+def card(uid, pal, kicker, title, sub, desc, stack, motif_fn, art=None, ink_override=None, icon=True, W=412, H=300):
+    """Project card: kicker, optional icon, theme name, project name, two-line description, stack."""
     P = 16
     x, y, w, h = P, P, W - 2 * P, H - 2 * P
     ink, txt = (ink_override, ink_override) if ink_override else INK[pal]
     tex = "" if (art or not motif_fn) else motif_fn(uid, x, y, w, h, ink)
     body = [tile(uid, x, y, w, h, pal, texture=tex, r=42, art=art)]
     cx = x + w / 2
+    ty = y + h * (0.535 if icon else 0.45)
     body.append(small(cx, y + 42, kicker, 10, opacity=1, ls=1.2, fill=ink))
-    body.append(label(uid, cx, y + h * 0.56, title, 20, fill=ink))
-    ty = y + h * 0.56 + 28
+    body.append(label(uid, cx, ty, title, 24, fill=ink))
+    body.append(small(cx, ty + 22, sub, 12, opacity=0.75, fill=ink, font=CJK, ls=0.3))
+    ty += 44
     for line in desc:
         body.append(small(cx, ty, line, 13, opacity=1, fill=txt))
         ty += 19
@@ -392,8 +398,8 @@ def candles(uid, x, y, w, h, ink="#2B438D"):
 
 def router(uid, x, y, w, h, ink="#2B438D"):
     """One input node routing to three experts; the chosen path is solid."""
-    cx, top = x + w / 2, y + h * 0.25
-    ex = [cx - 46, cx, cx + 46]; ey = y + h * 0.40
+    cx, top = x + w / 2, y + h * 0.22
+    ex = [cx - 46, cx, cx + 46]; ey = y + h * 0.36
     out = [f'<circle cx="{cx}" cy="{top}" r="7" fill="{ink}"/>']
     for i, e in enumerate(ex):
         on = i == 2
@@ -405,7 +411,7 @@ def router(uid, x, y, w, h, ink="#2B438D"):
 
 def pills(uid, x, y, w, h, ink="#222222"):
     """Three capsules in a row, one tipped."""
-    cx, cy = x + w / 2, y + h * 0.33
+    cx, cy = x + w / 2, y + h * 0.29
     out = []
     for i, (dx, rot, op) in enumerate([(-44, 0, .35), (0, -30, 1), (44, 0, .35)]):
         out.append(f'<g transform="translate({cx+dx} {cy}) rotate({rot})" fill="{ink}" fill-opacity="{op}">'
@@ -417,7 +423,7 @@ def pills(uid, x, y, w, h, ink="#222222"):
 
 def docs(uid, x, y, w, h, ink="#2B438D"):
     """A stack of pages with a few retrieved lines highlighted."""
-    cx, cy = x + w / 2, y + h * 0.32
+    cx, cy = x + w / 2, y + h * 0.28
     out = []
     for i, dx in enumerate([-14, -7, 0]):
         out.append(f'<rect x="{cx-20+dx}" y="{cy-22+abs(dx)*0.6}" width="40" height="44" rx="6" fill="#ffffff" '
@@ -431,26 +437,26 @@ def docs(uid, x, y, w, h, ink="#2B438D"):
 def main():
     files = {
         "hero.svg": hero(),
-        "card-speech.svg": card("p1", "petal", "RESEARCH · SPEECH", "speech-answer-revision",
+        "card-speech.svg": card("p1", "petal", "RESEARCH · SPEECH", "Second Thoughts", "speech-answer-revision",
                                 ["Do spoken language models change", "their answers for the right reasons?"],
                                 "python · pytorch · whisper",
-                                None, ink_override="#2B438D",
+                                None, ink_override="#2B438D", icon=False,
                                 art=lambda u, x, y, w, h: halftone_art(u, x, y, w, h, clear_rx=0.50, clear_ry=0.56,
                                                                        clear_cy=0.5, top_boost=0.0, power=5)),
-        "card-deepfake.svg": card("p2", "signal", "CAPSTONE · SECURITY", "deepfake-cascade-fusion",
-                                  ["Cascade vs. MILP parallel fusion:", "54% lower latency, lower error rate."],
+        "card-deepfake.svg": card("p2", "signal", "CAPSTONE · SECURITY", "CascadeGuard", "deepfake-cascade-fusion",
+                                  ["Cost-aware deepfake forensics: cascade vs.", "MILP fusion, 54% lower latency."],
                                   "python · milp · capstone",
-                                  lambda u, x, y, w, h, ink: streaks(u, x, y, h, [(w*0.08, 6, .45), (w*0.14, 4, .35), (w*0.86, 6, .45), (w*0.91, 4, .35)])),
-        "card-foco.svg": card("p3", "ink", "MOBILE APP", "foco-app",
+                                  icon=False, motif_fn=lambda u, x, y, w, h, ink: streaks(u, x, y, h, [(w*0.08, 6, .45), (w*0.14, 4, .35), (w*0.86, 6, .45), (w*0.91, 4, .35)])),
+        "card-foco.svg": card("p3", "ink", "MOBILE APP", "FOCO", "foco-app",
                               ["A focus companion: a virtual pet", "grows with your study sessions."],
                               "typescript · react native", pet_face),
-        "card-pillbox.svg": card("p4", "petal", "CODING 101 · SILVER &amp; POPULARITY AWARD", "smart-pillbox",
+        "card-pillbox.svg": card("p4", "petal", "CODING 101 · SILVER &amp; POPULARITY AWARD", "Intelligent Pill Butler", "IPB 智藥管家",
                                  ["A CNN recognizes and dispenses pills;", "a web dashboard flags missed doses."],
                                  "python · cnn · web", pills),
-        "card-casemgr.svg": card("p5", "signal", "ACADEMIA SINICA · CITI", "case-manager-rag",
+        "card-casemgr.svg": card("p5", "signal", "ACADEMIA SINICA · CITI", "TAIDE Case Manager", "TAIDE 個管師",
                                  ["RAG Q&amp;A for medical case managers:", "Qdrant, cosine + MMR, rating feedback."],
                                  "python · qdrant · rag", docs),
-        "card-moe.svg": card("p6", "sky", "ACADEMIA SINICA · CITI", "rl-router",
+        "card-moe.svg": card("p6", "sky", "ACADEMIA SINICA · CITI", "ExpertPilot", "rl-router",
                              ["Mixture-of-experts routing: a learned", "policy picks the right expert per input."],
                              "python · pytorch · reinforce", router),
     }
