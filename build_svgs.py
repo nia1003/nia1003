@@ -353,11 +353,12 @@ def hero():
 
 
 # ---------- project cards ----------
-def card(uid, pal, kicker, title, desc, stack, motif_fn, art=None, ink_override=None):
-    W, H, P = 412, 300, 16
+def card(uid, pal, kicker, title, desc, stack, motif_fn, art=None, ink_override=None, W=412, H=300):
+    P = 16
     x, y, w, h = P, P, W - 2 * P, H - 2 * P
     ink, txt = (ink_override, ink_override) if ink_override else INK[pal]
-    body = [tile(uid, x, y, w, h, pal, texture="" if art else motif_fn(uid, x, y, w, h, ink), r=42, art=art)]
+    tex = "" if (art or not motif_fn) else motif_fn(uid, x, y, w, h, ink)
+    body = [tile(uid, x, y, w, h, pal, texture=tex, r=42, art=art)]
     cx = x + w / 2
     body.append(small(cx, y + 42, kicker, 10, opacity=1, ls=1.2, fill=ink))
     body.append(label(uid, cx, y + h * 0.56, title, 20, fill=ink))
@@ -387,6 +388,44 @@ def candles(uid, x, y, w, h, ink="#2B438D"):
     return "".join(out)
 
 
+def router(uid, x, y, w, h, ink="#2B438D"):
+    """One input node routing to three experts; the chosen path is solid."""
+    cx, top = x + w / 2, y + h * 0.25
+    ex = [cx - 46, cx, cx + 46]; ey = y + h * 0.40
+    out = [f'<circle cx="{cx}" cy="{top}" r="7" fill="{ink}"/>']
+    for i, e in enumerate(ex):
+        on = i == 2
+        out.append(f'<line x1="{cx}" y1="{top+7}" x2="{e}" y2="{ey-8}" stroke="{ink}" stroke-width="{2 if on else 1.2}" '
+                   f'stroke-opacity="{1 if on else .4}" stroke-dasharray="{"0" if on else "3 3"}"/>')
+        out.append(f'<rect x="{e-9}" y="{ey-8}" width="18" height="16" rx="5" fill="{ink}" fill-opacity="{1 if on else .35}"/>')
+    return "".join(out)
+
+
+def pills(uid, x, y, w, h, ink="#222222"):
+    """Three capsules in a row, one tipped."""
+    cx, cy = x + w / 2, y + h * 0.33
+    out = []
+    for i, (dx, rot, op) in enumerate([(-44, 0, .35), (0, -30, 1), (44, 0, .35)]):
+        out.append(f'<g transform="translate({cx+dx} {cy}) rotate({rot})" fill="{ink}" fill-opacity="{op}">'
+                   f'<rect x="-8" y="-17" width="16" height="34" rx="8" fill-opacity="0"/>'
+                   f'<path d="M-8 0 V-9 a8 8 0 0 1 16 0 V0 Z"/>'
+                   f'<path d="M-8 0 V9 a8 8 0 0 0 16 0 V0 Z" fill-opacity="{op*0.5}"/></g>')
+    return "".join(out)
+
+
+def docs(uid, x, y, w, h, ink="#2B438D"):
+    """A stack of pages with a few retrieved lines highlighted."""
+    cx, cy = x + w / 2, y + h * 0.32
+    out = []
+    for i, dx in enumerate([-14, -7, 0]):
+        out.append(f'<rect x="{cx-20+dx}" y="{cy-22+abs(dx)*0.6}" width="40" height="44" rx="6" fill="#ffffff" '
+                   f'fill-opacity="{.35 + i*.3:.2f}" stroke="{ink}" stroke-opacity=".5"/>')
+    for j in range(4):
+        out.append(f'<rect x="{cx-12}" y="{cy-12+j*8}" width="{24 if j != 1 else 18}" height="3" rx="1.5" fill="{ink}" '
+                   f'fill-opacity="{1 if j in (1, 2) else .35}"/>')
+    return "".join(out)
+
+
 def main():
     files = {
         "hero.svg": hero(),
@@ -403,9 +442,15 @@ def main():
         "card-foco.svg": card("p3", "ink", "MOBILE APP", "foco-app",
                               ["A focus companion: a virtual pet", "grows with your study sessions."],
                               "typescript · react native", pet_face),
-        "card-trader.svg": card("p4", "sky", "C++ GAME", "Top Trader!",
-                                ["A turn-based stock trading game", "built with object-oriented C++."],
-                                "c++ · oop", candles),
+        "card-pillbox.svg": card("p4", "petal", "CODING 101 · SILVER &amp; POPULARITY AWARD", "smart-pillbox",
+                                 ["A CNN recognizes and dispenses pills;", "a web dashboard flags missed doses."],
+                                 "python · cnn · web", pills),
+        "card-casemgr.svg": card("p5", "sky", "ACADEMIA SINICA · CITI", "case-manager-rag",
+                                 ["RAG Q&amp;A for medical case managers:", "Qdrant, cosine + MMR, rating feedback."],
+                                 "python · qdrant · rag", docs),
+        "card-moe.svg": card("p6", "signal", "ACADEMIA SINICA · CITI", "rl-router",
+                             ["Mixture-of-experts routing: a learned", "policy picks the right expert per input."],
+                             "python · pytorch · reinforce", router),
     }
     for name, content in files.items():
         (OUT / name).write_text(content)

@@ -3,8 +3,10 @@
 <p align="center">
 <a href="https://github.com/nia1003/speech-answer-revision"><img src="./.github/assets/card-speech.svg" width="412" alt="speech-answer-revision" /></a>
 <a href="https://github.com/nia1003/deepfake-cascade-fusion"><img src="./.github/assets/card-deepfake.svg" width="412" alt="deepfake-cascade-fusion" /></a>
+<a href="https://youtu.be/XBxOqpzMrxI"><img src="./.github/assets/card-pillbox.svg" width="412" alt="smart-pillbox (demo video)" /></a>
 <a href="https://github.com/nia1003/foco-app"><img src="./.github/assets/card-foco.svg" width="412" alt="foco-app" /></a>
-<a href="https://github.com/nia1003/TraderOrTraitor"><img src="./.github/assets/card-trader.svg" width="412" alt="Top Trader!" /></a>
+<img src="./.github/assets/card-casemgr.svg" width="412" alt="case-manager-rag (Academia Sinica CITI)" />
+<img src="./.github/assets/card-moe.svg" width="412" alt="rl-router: mixture-of-experts routing (Academia Sinica CITI)" />
 </p>
 
 ### Publications
