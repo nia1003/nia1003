@@ -445,10 +445,10 @@ def main():
         "card-pillbox.svg": card("p4", "petal", "CODING 101 · SILVER &amp; POPULARITY AWARD", "smart-pillbox",
                                  ["A CNN recognizes and dispenses pills;", "a web dashboard flags missed doses."],
                                  "python · cnn · web", pills),
-        "card-casemgr.svg": card("p5", "sky", "ACADEMIA SINICA · CITI", "case-manager-rag",
+        "card-casemgr.svg": card("p5", "signal", "ACADEMIA SINICA · CITI", "case-manager-rag",
                                  ["RAG Q&amp;A for medical case managers:", "Qdrant, cosine + MMR, rating feedback."],
                                  "python · qdrant · rag", docs),
-        "card-moe.svg": card("p6", "signal", "ACADEMIA SINICA · CITI", "rl-router",
+        "card-moe.svg": card("p6", "sky", "ACADEMIA SINICA · CITI", "rl-router",
                              ["Mixture-of-experts routing: a learned", "policy picks the right expert per input."],
                              "python · pytorch · reinforce", router),
     }
