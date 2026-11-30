@@ -3,10 +3,10 @@
 <p align="center">
 <a href="https://github.com/nia1003/speech-answer-revision"><img src="./.github/assets/card-speech.svg" width="412" alt="Second Thoughts (speech-answer-revision)" /></a>
 <a href="https://github.com/nia1003/deepfake-cascade-fusion"><img src="./.github/assets/card-deepfake.svg" width="412" alt="CascadeGuard (deepfake-cascade-fusion)" /></a>
-<a href="https://youtu.be/XBxOqpzMrxI"><img src="./.github/assets/card-pillbox.svg" width="412" alt="IPB Intelligent Pill Butler (demo video)" /></a>
+<a href="https://github.com/nia1003/ipb-pill-butler"><img src="./.github/assets/card-pillbox.svg" width="412" alt="IPB Intelligent Pill Butler" /></a>
 <a href="https://github.com/nia1003/foco-app"><img src="./.github/assets/card-foco.svg" width="412" alt="FOCO" /></a>
-<img src="./.github/assets/card-casemgr.svg" width="412" alt="TAIDE Case Manager (Academia Sinica CITI)" />
-<img src="./.github/assets/card-moe.svg" width="412" alt="ExpertPilot: RL routing for mixture of experts (Academia Sinica CITI)" />
+<a href="https://github.com/nia1003/taide-case-manager"><img src="./.github/assets/card-casemgr.svg" width="412" alt="TAIDE Case Manager (Academia Sinica CITI)" /></a>
+<a href="https://github.com/nia1003/expertpilot"><img src="./.github/assets/card-moe.svg" width="412" alt="ExpertPilot: RL routing for mixture of experts (Academia Sinica CITI)" /></a>
 </p>
 
 ### Publications
