@@ -42,7 +42,7 @@ def defs_common(uid):
     </filter>"""
 
 
-def tile(uid, x, y, w, h, pal, texture="", core=None, r=44, image=None, align="xMidYMid", art=None):
+def tile(uid, x, y, w, h, pal, texture="", core=None, r=44, image=None, align="xMidYMid", art=None, halo=None):
     """Tile with a palette-colour centre, a different side colour and a soft, fuzzy rim."""
     edge, mid, hot = PALETTES[pal]
     cx, cy, rx, ry = (x + w / 2, y + h / 2, w * 0.30, h * 0.36)
@@ -73,7 +73,7 @@ def tile(uid, x, y, w, h, pal, texture="", core=None, r=44, image=None, align="x
       <stop offset="0.85" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity="0.25"/>
     </linearGradient>
   </defs>
-  <rect x="{x+18}" y="{y+16}" width="{w-36}" height="{h-24}" rx="{r}" fill="{mid}" opacity="0.4" filter="url(#blur)" class="halo"/>
+  <rect x="{x+18}" y="{y+16}" width="{w-36}" height="{h-24}" rx="{r}" fill="{halo or mid}" opacity="0.4" filter="url(#blur)" class="halo"/>
   <g mask="url(#{clip})">
     {body_fill}
     <filter id="core{uid}" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="{min(w,h)*0.14:.0f}"/></filter>
@@ -358,13 +358,13 @@ def hero():
 CJK = "'Syne', 'PingFang TC', 'Noto Sans TC', 'Microsoft JhengHei', sans-serif"
 
 
-def card(uid, pal, kicker, title, sub, desc, stack, motif_fn, art=None, ink_override=None, icon=True, W=412, H=300):
+def card(uid, pal, kicker, title, sub, desc, stack, motif_fn, art=None, ink_override=None, icon=True, W=412, H=300, halo=None):
     """Project card: kicker, optional icon, theme name, project name, two-line description, stack."""
     P = 16
     x, y, w, h = P, P, W - 2 * P, H - 2 * P
     ink, txt = (ink_override, ink_override) if ink_override else INK[pal]
     tex = "" if (art or not motif_fn) else motif_fn(uid, x, y, w, h, ink)
-    body = [tile(uid, x, y, w, h, pal, texture=tex, r=42, art=art)]
+    body = [tile(uid, x, y, w, h, pal, texture=tex, r=42, art=art, halo=halo)]
     cx = x + w / 2
     ty = y + h * (0.535 if icon else 0.45)
     body.append(small(cx, y + 42, kicker, 10, opacity=1, ls=1.2, fill=ink))
@@ -376,6 +376,20 @@ def card(uid, pal, kicker, title, sub, desc, stack, motif_fn, art=None, ink_over
         ty += 19
     body.append(small(cx, y + h - 36, stack.upper(), 10, opacity=1, fill=txt, ls=1))
     return svg(W, H, "\n".join(body), uid)
+
+
+def card_art(uid, pal, motif_fn=None, art=None, ink=None, halo=None, motif_y=0.29, scale=1.7, W=480, H=368):
+    """Text-free version of a project card: the glowing tile and its motif, enlarged and centred (website covers).
+    Extra padding lets the halo fade out fully instead of being clipped into a visible box."""
+    P = 50
+    x, y, w, h = P, P - 10, W - 2 * P, H - 2 * P
+    ink = ink or INK[pal][0]
+    tex = ""
+    if motif_fn and not art:
+        cx, my = x + w / 2, y + h * motif_y
+        tex = (f'<g transform="translate({cx} {y + h / 2}) scale({scale}) translate({-cx} {-my})">'
+               f'{motif_fn(uid, x, y, w, h, ink)}</g>')
+    return svg(W, H, tile(uid, x, y, w, h, pal, texture=tex, r=42, art=art, halo=halo), uid)
 
 
 def pet_face(uid, x, y, w, h, ink="#C9E4FF"):
@@ -438,9 +452,9 @@ def main():
     files = {
         "hero.svg": hero(),
         "card-speech.svg": card("p1", "petal", "RESEARCH · SPEECH", "Second Thoughts", "speech-answer-revision",
-                                ["Do spoken language models change", "their answers for the right reasons?"],
+                                ["Can one corrected reasoning step fix a", "wrong answer? Math vs. multi-hop facts."],
                                 "python · pytorch · whisper",
-                                None, ink_override="#2B438D", icon=False,
+                                None, ink_override="#2B438D", icon=False, halo="#7f9be6",
                                 art=lambda u, x, y, w, h: halftone_art(u, x, y, w, h, clear_rx=0.50, clear_ry=0.56,
                                                                        clear_cy=0.5, top_boost=0.0, power=5)),
         "card-deepfake.svg": card("p2", "signal", "CAPSTONE · SECURITY", "CascadeGuard", "deepfake-cascade-fusion",
@@ -463,6 +477,22 @@ def main():
     for name, content in files.items():
         (OUT / name).write_text(content)
         print("wrote", name)
+
+    site = Path.home() / "gh-tidy/site/public/art"
+    site.mkdir(parents=True, exist_ok=True)
+    streak_fn = lambda u, x, y, w, h, ink: streaks(u, x, y, h, [(w*0.08, 6, .45), (w*0.14, 4, .35), (w*0.86, 6, .45), (w*0.91, 4, .35)])
+    arts = {
+        "speech.svg": card_art("a1", "petal", halo="#7f9be6",
+                               art=lambda u, x, y, w, h: halftone_art(u, x, y, w, h, clear_rx=0.01, clear_ry=0.01, clear_cy=0.5, top_boost=0.0, power=2)),
+        "deepfake.svg": card_art("a2", "signal", streak_fn, scale=1.0, motif_y=0.5),
+        "moe.svg": card_art("a6", "sky", router, motif_y=0.29),
+        "casemgr.svg": card_art("a5", "signal", docs, motif_y=0.28),
+        "pillbox.svg": card_art("a4", "petal", pills, motif_y=0.29),
+        "foco.svg": card_art("a3", "ink", pet_face, motif_y=0.33),
+    }
+    for name, content in arts.items():
+        (site / name).write_text(content)
+        print("wrote art", name)
 
 
 if __name__ == "__main__":
